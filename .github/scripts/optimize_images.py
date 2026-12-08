@@ -10,12 +10,32 @@ import io
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageCms, ImageOps
 
 MAX_SIDE = 2500
 QUALITY = 85
 MIN_SAVING = 0.15
 ORIENTATION = 0x0112
+
+
+def to_srgb(im: Image.Image) -> Image.Image:
+    exif = im.info.get("exif")
+    srgb = ImageCms.createProfile("sRGB")
+    icc = im.info.get("icc_profile")
+    try:
+        src = ImageCms.ImageCmsProfile(io.BytesIO(icc)) if icc else None
+    except Exception:
+        src = None
+    if src is not None:
+        out = ImageCms.profileToProfile(
+            im, src, srgb, renderingIntent=ImageCms.Intent.PERCEPTUAL, outputMode="RGB"
+        )
+    else:
+        out = im.convert("RGB")
+    out.info["icc_profile"] = ImageCms.ImageCmsProfile(srgb).tobytes()
+    if exif:
+        out.info["exif"] = exif
+    return out
 
 
 def optimize(path: Path) -> bool:
@@ -27,14 +47,18 @@ def optimize(path: Path) -> bool:
         print(f"preskačem {path}: {exc}")
         return False
 
-    if im.mode not in ("RGB", "L"):
+    forced = False
+    if im.mode == "CMYK":
+        # CMYK (tiskarska) fotografija -> sRGB za ekran
+        im = to_srgb(im)
+        forced = True
+    elif im.mode not in ("RGB", "L"):
         print(f"preskačem {path}: način boja {im.mode}")
         return False
 
     icc = im.info.get("icc_profile")
     exif = im.getexif()
     orientation = exif.get(ORIENTATION, 1)
-    forced = False
 
     if orientation != 1:
         im = ImageOps.exif_transpose(im)
