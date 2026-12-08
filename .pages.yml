@@ -1,0 +1,102 @@
+# Pages CMS – admin za stranicu davorko.net (app.pagescms.org)
+# Fotografije se spremaju u images/, podaci u data/*.json
+
+media:
+  input: images
+  output: /images
+  categories: [image]
+  rename: safe
+
+content:
+  - name: works
+    label: Radovi
+    type: file
+    path: data/works.json
+    format: json
+    list: true
+    fields:
+      - name: title
+        label: Naslov
+        type: string
+        required: true
+      - name: section
+        label: Gdje se prikazuje
+        type: select
+        options:
+          values:
+            - name: work
+              label: Works (radovi)
+            - name: other
+              label: Other works (ostali radovi)
+            - name: book
+              label: Books (knjige)
+      - name: year
+        label: Godina
+        description: Npr. 2019–2024. Prikazuje se u otvorenom opisu rada.
+        type: string
+      - name: info
+        label: Podaci o radu (nije obavezno)
+        description: Tehnika, format, izdavač… Jedan podatak po redu.
+        type: text
+      - name: text
+        label: Tekst
+        description: Prazan red = novi odlomak. Poveznica se piše [tekst](https://adresa).
+        type: text
+      - name: photos
+        label: Fotografije
+        description: Redoslijed se mijenja povlačenjem. Fotke se nakon spremanja same smanje za web.
+        type: image
+        options:
+          multiple:
+            max: 400
+      - name: captions
+        label: Potpisi ispod fotografija
+        description: Jedan red = potpis jedne fotografije, istim redom kao fotografije. Za fotografiju bez potpisa upiši crticu -.
+        type: text
+      - name: videos
+        label: Video (nije obavezno)
+        description: Link na Vimeo ili YouTube, jedan po redu. Video dolazi iznad fotografija.
+        type: text
+      - name: thumbnail
+        label: Sličica za popis radova (nije obavezno)
+        description: Ako je prazno, uzima se prva fotografija.
+        type: image
+
+  - name: site
+    label: About i References
+    type: file
+    path: data/site.json
+    format: json
+    fields:
+      - name: name
+        label: Ime (gore lijevo)
+        type: string
+      - name: portrait
+        label: Portret na stranici About (nije obavezno)
+        type: image
+      - name: email
+        label: E-mail (nije obavezno)
+        type: string
+      - name: about
+        label: About – rubrike
+        description: Red koji počinje godinom (npr. "2024 Naslov izložbe, galerija") dobiva godinu u lijevom stupcu.
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: Naslov rubrike
+            type: string
+          - name: text
+            label: Tekst
+            type: text
+      - name: references
+        label: References – rubrike
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: Naslov rubrike
+            type: string
+          - name: text
+            label: Tekst
+            type: text
