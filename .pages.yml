@@ -1,4 +1,5 @@
 # Pages CMS – admin za stranicu davorko.net (app.pagescms.org)
+# Lijevo u izborniku: grupa "Radovi" (Works, Other works, Books) i grupa "Info i reference".
 # Svaki rad je zasebna datoteka u content/works, content/other-works ili content/books.
 # Fotografije se spremaju u images/. Stranica podatke dobiva automatski pri objavi.
 
@@ -9,130 +10,143 @@ media:
   rename: safe
 
 content:
-  - name: works
-    label: Works (radovi)
-    type: collection
-    path: content/works
-    format: json
-    filename: "{primary}.json"
-    subfolders: false
-    create:
-      label: Novi rad
-    view: &popis
-      fields: [title, year, order]
-      primary: title
-      sort: [order, title, year]
-      search: [title]
-      default:
-        sort: order
-        order: asc
-    fields: &rad
-      - name: title
-        label: Naslov
-        type: string
-        required: true
-      - name: order
-        label: Redoslijed
-        description: Manji broj = prije na stranici. Radovi su numerirani 10, 20, 30… pa novi rad možeš ubaciti između, npr. 15.
-        type: number
-      - name: year
-        label: Godina
-        description: Npr. 2019–2024. Prikazuje se u otvorenom opisu rada.
-        type: string
-      - name: info
-        label: Podaci o radu (nije obavezno)
-        description: Tehnika, format, izdavač… Jedan podatak po redu.
-        type: text
-      - name: text
-        label: Tekst
-        description: Prazan red = novi odlomak. Poveznica se piše [tekst](https://adresa).
-        type: text
-      - name: photos
-        label: Fotografije
-        description: Redoslijed se mijenja povlačenjem. Fotke se nakon spremanja same smanje za web.
-        type: image
-        options:
-          multiple:
-            max: 400
-      - name: captions
-        label: Potpisi ispod fotografija
-        description: Jedan red = potpis jedne fotografije, istim redom kao fotografije. Za fotografiju bez potpisa upiši crticu -.
-        type: text
-      - name: videos
-        label: Video (nije obavezno)
-        description: Link na Vimeo ili YouTube, jedan po redu. Video dolazi iznad fotografija.
-        type: text
-      - name: thumbnail
-        label: Sličica za popis radova (nije obavezno)
-        description: Ako je prazno, uzima se prva fotografija.
-        type: image
-
-  - name: other_works
-    label: Other works (ostali radovi)
-    type: collection
-    path: content/other-works
-    format: json
-    filename: "{primary}.json"
-    subfolders: false
-    create:
-      label: Novi rad
-    view: *popis
-    fields: *rad
-
-  - name: books
-    label: Books (knjige)
-    type: collection
-    path: content/books
-    format: json
-    filename: "{primary}.json"
-    subfolders: false
-    create:
-      label: Nova knjiga
-    view: *popis
-    fields: *rad
-
-  - name: about
-    label: About
-    type: file
-    path: content/about.json
-    format: json
-    fields:
-      - name: name
-        label: Ime (gore lijevo)
-        type: string
-      - name: portrait
-        label: Portret (nije obavezno)
-        type: image
-      - name: email
-        label: E-mail (nije obavezno)
-        type: string
-      - name: sections
-        label: Rubrike
-        description: Red koji počinje godinom (npr. "2024 Naslov izložbe, galerija") dobiva godinu u lijevom stupcu.
-        type: object
-        list: true
-        fields:
+  - name: radovi
+    label: Radovi
+    type: group
+    items:
+      - name: works
+        label: Works (naslovnica)
+        icon: Image01
+        type: collection
+        path: content/works
+        format: json
+        filename: "{primary}.json"
+        subfolders: false
+        create:
+          label: Novi rad
+        view: &popis
+          fields: [title, year, order]
+          primary: title
+          sort: [order, title, year]
+          search: [title]
+          default:
+            sort: order
+            order: asc
+        fields: &rad
           - name: title
-            label: Naslov rubrike
+            label: Naslov
             type: string
+            required: true
+          - name: order
+            label: Redoslijed
+            description: Manji broj = prije na stranici. Radovi su numerirani 10, 20, 30… pa novi rad možeš ubaciti između, npr. 15.
+            type: number
+          - name: year
+            label: Godina
+            description: Npr. 2019–2024. Prikazuje se u otvorenom opisu rada.
+            type: string
+          - name: info
+            label: Podaci o radu (nije obavezno)
+            description: Tehnika, format, izdavač… Jedan podatak po redu.
+            type: text
           - name: text
             label: Tekst
+            description: Prazan red = novi odlomak. Poveznica se piše [tekst](https://adresa).
             type: text
+          - name: photos
+            label: Fotografije
+            description: Redoslijed se mijenja povlačenjem. Fotke se nakon spremanja same smanje za web.
+            type: image
+            options:
+              multiple:
+                max: 400
+          - name: captions
+            label: Potpisi ispod fotografija
+            description: Jedan red = potpis jedne fotografije, istim redom kao fotografije. Za fotografiju bez potpisa upiši crticu -.
+            type: text
+          - name: videos
+            label: Video (nije obavezno)
+            description: Link na Vimeo ili YouTube, jedan po redu. Video dolazi iznad fotografija.
+            type: text
+          - name: thumbnail
+            label: Sličica za popis radova (nije obavezno)
+            description: Ako je prazno, uzima se prva fotografija.
+            type: image
 
-  - name: references
-    label: References
-    type: file
-    path: content/references.json
-    format: json
-    fields:
-      - name: sections
-        label: Rubrike
-        type: object
-        list: true
+      - name: other_works
+        label: Other works
+        icon: Album02
+        type: collection
+        path: content/other-works
+        format: json
+        filename: "{primary}.json"
+        subfolders: false
+        create:
+          label: Novi rad
+        view: *popis
+        fields: *rad
+
+      - name: books
+        label: Books
+        icon: Book02
+        type: collection
+        path: content/books
+        format: json
+        filename: "{primary}.json"
+        subfolders: false
+        create:
+          label: Nova knjiga
+        view: *popis
+        fields: *rad
+
+  - name: tekstovi
+    label: Info i reference
+    type: group
+    items:
+      - name: about
+        label: Info (o meni)
+        icon: UserCircle
+        type: file
+        path: content/about.json
+        format: json
         fields:
-          - name: title
-            label: Naslov rubrike
+          - name: name
+            label: Ime (gore lijevo)
             type: string
-          - name: text
-            label: Tekst
-            type: text
+          - name: portrait
+            label: Portret (nije obavezno)
+            type: image
+          - name: email
+            label: E-mail (nije obavezno)
+            type: string
+          - name: sections
+            label: Rubrike
+            description: Red koji počinje godinom (npr. "2024 Naslov izložbe, galerija") dobiva godinu u lijevom stupcu.
+            type: object
+            list: true
+            fields:
+              - name: title
+                label: Naslov rubrike
+                type: string
+              - name: text
+                label: Tekst
+                type: text
+
+      - name: references
+        label: References
+        icon: Quote
+        type: file
+        path: content/references.json
+        format: json
+        fields:
+          - name: sections
+            label: Rubrike
+            type: object
+            list: true
+            fields:
+              - name: title
+                label: Naslov rubrike
+                type: string
+              - name: text
+                label: Tekst
+                type: text
