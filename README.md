@@ -1,6 +1,6 @@
 # davorko.net
 
-Osobna stranica Davora Konjikušića, složena po uzoru na thomasruff.com: uokvireno ime, izbornik s debelom crtom, popis radova kao mreža ili popis, stranica serije s otvarajućim tekstom i povećanjem fotografija.
+Osobna stranica Davora Konjikušića, složena po uzoru na falaatelier.com: ime lijevo, trenutna stranica desno, radovi razbacani po mreži s puno bjeline, tekst serije na dnu, klik na fotografiju je povećava, a "info" (About + References) je u dva stupca.
 
 ## Uređivanje
 
