@@ -1,0 +1,18 @@
+{
+  "title": "Crveno svjetlo / Red Light",
+  "order": 10,
+  "year": "",
+  "info": "",
+  "text": "CRVENO SVJETLO. Jugoslavenska partizanska fotografija i društveni pokret 1941.-1945.\nIzdavač: Rosa Luxemburg Stiftung, 2018.\n\nRED LIGHT. Yugoslav Partisan Photography And Social Movement 1941.-1945.\nPublisher: Rosa Luxemburg Stiftung.\n\nBook \"Crveno svjetlo - Jugoslavenska partizanska fotografija i društveni pokret 1941.-1945.\" (Red Glow- Yugoslav partisan photography and social movement 1941.-1945.) offers an in-depth presentation and contextualization of the photographs created by Yugoslav partisans between 1941 and 1945. The book goes beyond an aesthetic depiction of the photographs; it also deals with the history of their use and function within one of the biggest anti-fascist movements in Europe during the Second World War. The photographs are used to trace the development of a movement that—while seemingly doomed to certain failure—nevertheless survived the most destructive war in human history. This book provides new answers to the question of photography’s role as a medium and its significance and use in social movements.",
+  "photos": [
+    "/images/crveno-svjetlo-001.jpg",
+    "/images/crveno-svjetlo-002.jpg",
+    "/images/crveno-svjetlo-003.jpg",
+    "/images/crveno-svjetlo-004.jpg",
+    "/images/crveno-svjetlo-005.jpg",
+    "/images/crveno-svjetlo-006.jpg"
+  ],
+  "captions": "",
+  "videos": "",
+  "thumbnail": "/images/crveno-svjetlo-cover.jpg"
+}

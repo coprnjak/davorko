@@ -2,7 +2,8 @@ name: Objava stranice
 
 # Pokreće se nakon svakog spremanja (i iz Pages CMS-a):
 # 1. smanji nove fotografije za web i spremi ih natrag u repozitorij
-# 2. objavi stranicu na GitHub Pages
+# 2. složi radove iz content/ u data/ (to čita stranica)
+# 3. objavi stranicu na GitHub Pages
 on:
   push:
     branches: [main]
@@ -48,6 +49,9 @@ jobs:
               sleep 5
             done
           fi
+
+      - name: Složi podatke za stranicu
+        run: python .github/scripts/build_data.py
 
       - uses: actions/configure-pages@v5
 
