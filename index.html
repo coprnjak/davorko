@@ -25,8 +25,13 @@ p{margin:0 0 12px}
 .hd{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:var(--g);font-size:20px;letter-spacing:-.02em;line-height:1.2;pointer-events:none}
 .hd a,.hd button{pointer-events:auto}
 .hd .nm{text-transform:lowercase;white-space:nowrap}
-.hd .rt{text-align:right;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd .rt{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 18px;text-align:right}
+.hd .rt a,.hd .rt button{white-space:nowrap}
+.hd .rt a[aria-current]{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .hd a:hover,.hd button:hover{opacity:.55}
+.stl{display:inline-block;margin:clamp(84px,9vw,104px) var(--g) 0;font-size:20px;letter-spacing:-.02em;line-height:1.2}
+a.stl:hover{opacity:.55}
+.stl+.grid{padding-top:clamp(48px,6vw,72px)}
 
 /* mreža */
 .grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));row-gap:clamp(110px,17vw,200px);padding:clamp(110px,11vw,130px) var(--g) clamp(120px,14vw,180px);align-items:start}
@@ -74,6 +79,9 @@ button.obj{text-align:left;cursor:zoom-in;width:100%}
 .lbx .bt .c{font-variant-numeric:tabular-nums;white-space:nowrap}
 
 @media(max-width:700px){
+.hd{flex-wrap:wrap;gap:2px 18px;font-size:18px;background:#fff;padding-bottom:10px}
+.hd .rt{justify-content:flex-start;gap:2px 14px}
+.stl{margin-top:96px;font-size:18px}
 .foot{flex-direction:column-reverse;align-items:stretch;gap:12px}
 .foot .tx{width:100%}
 .foot .mt{text-align:left}
@@ -150,10 +158,15 @@ function scatter(n, seed, kind) {
     k = Math.min(k, n - i); last = k;
     const opts = sizes[k] || sizes[per[1]];
     const band = Math.floor(COLS / k);
+    let prevEnd = -99; // stupac gdje završava prethodna fotka u redu
     for (let j = 0; j < k; j++, i++) {
-      const span = Math.min(opts[Math.floor(r() * opts.length)], band - (k > 1 ? 3 : 0));
-      const b0 = j * band + 1, room = Math.max(0, band - span);
-      out.push({ row, start: b0 + Math.floor(r() * (room + 1)), span });
+      const b0 = j * band + 1, bEnd = b0 + band;
+      const minStart = Math.max(b0, prevEnd + 3);
+      const span = Math.max(4, Math.min(opts[Math.floor(r() * opts.length)], bEnd - minStart - (k > 1 && j < k - 1 ? 1 : 0)));
+      const room = Math.max(0, bEnd - span - minStart);
+      const start = Math.min(minStart + Math.floor(r() * (room + 1)), COLS - span + 1);
+      out.push({ row, start, span });
+      prevEnd = start + span;
     }
     row++;
   }
@@ -167,15 +180,22 @@ const fadeIn = () => {
   io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -5% 0px' });
   app.querySelectorAll('.obj').forEach(o => io.observe(o));
 };
+const NAV = [['other-works', 'other works'], ['books', 'books'], ['references', 'references'], ['info', 'info']];
+const nav = active => NAV.map(([h, l]) => `<a href="#${h}"${h === active ? ' aria-current="page"' : ''}>${l}</a>`).join('');
+const SEC_NAV = { work: '', other: 'other-works', book: 'books' };
+const setNav = active => { rt.innerHTML = nav(active); if (current) current.nav = active; };
 const setTitle = t => { document.title = (t ? t + ' – ' : '') + (site.name || 'Davor Konjikušić'); };
 
-function home() {
-  current = { view: 'home' };
-  rt.innerHTML = '<a href="#info">info</a>';
-  setTitle('');
-  if (!works.length) { app.innerHTML = '<p class="empty">Nothing here yet.</p>'; return; }
-  const pos = scatter(works.length, 'home', 'home');
-  app.innerHTML = `<h1 class="sr">${esc(site.name || 'Davor Konjikušić')}</h1><div class="grid">${works.map((w, i) => `
+// Popis radova: naslovnica = Works, #other-works = Other works, #books = Books
+const LIST = { work: { hash: '', title: '' }, other: { hash: 'other-works', title: 'Other works' }, book: { hash: 'books', title: 'Books' } };
+function listing(section) {
+  current = { view: 'list', section };
+  setNav(LIST[section].hash);
+  setTitle(LIST[section].title);
+  const items = works.filter(w => w.section === section);
+  if (!items.length) { app.innerHTML = '<p class="empty">Nothing here yet.</p>'; return; }
+  const pos = scatter(items.length, 'list-' + section, 'home');
+  app.innerHTML = `<h1 class="sr">${esc(LIST[section].title || site.name || 'Davor Konjikušić')}</h1><div class="grid">${items.map((w, i) => `
     <a class="obj" href="#${esc(w.slug)}" style="${place(pos[i])}">${w.thumb ? `<img src="${src(w.thumb)}" alt=""${i > 7 ? ' loading="lazy"' : ''} decoding="async">` : ''}<span class="lb">${esc(w.title)}</span></a>`).join('')}</div>`;
   fadeIn();
 }
@@ -184,7 +204,7 @@ function series(w) {
   current = { view: 'series', w };
   const hasText = !!String(w.text || '').trim();
   const meta = [w.info, w.year].map(x => String(x || '').trim()).filter(Boolean).join('\n');
-  rt.innerHTML = hasText || meta ? `<a href="#${esc(w.slug)}" id="totext" title="${esc(w.title)}">${esc(w.title)}</a>` : `<span title="${esc(w.title)}">${esc(w.title)}</span>`;
+  setNav(SEC_NAV[w.section] || '');
   setTitle(w.title);
   const vids = String(w.videos || '').split(/\s+/).map(toEmbed).filter(Boolean);
   const caps = lines(w.captions).map(x => x.trim()).map(x => /^[-–—]$/.test(x) ? '' : x);
@@ -199,7 +219,7 @@ function series(w) {
     ...vids.map((v, i) => `<div class="obj" style="${place(vpos[i])}"><div class="vid"><iframe src="${esc(v)}" title="${esc(w.title)}, video" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>`),
     ...w.photos.map((p, i) => `<button class="obj" data-i="${i}" style="${place(pos[i])}" aria-label="Open photograph ${i + 1} of ${w.photos.length}"><img src="${src(p)}" alt="${esc(caps[i] || w.title)}"${i > 3 ? ' loading="lazy"' : ''} decoding="async">${caps[i] ? `<span class="cp">${esc(caps[i])}</span>` : ''}</button>`)
   ];
-  app.innerHTML = `<h1 class="sr">${esc(w.title)}</h1>
+  app.innerHTML = `${hasText || meta ? `<a class="stl" href="#${esc(w.slug)}" id="totext" title="Text">${esc(w.title)}</a>` : `<span class="stl">${esc(w.title)}</span>`}<h1 class="sr">${esc(w.title)}</h1>
     ${n ? `<div class="grid${dense ? ' dense' : ''}">${items.join('')}</div>` : '<p class="empty">No photographs yet.</p>'}
     ${hasText || meta ? `<footer class="foot" id="text"><div class="tx">${fmt(w.text)}</div>${meta ? `<div class="mt">${esc(meta)}</div>` : ''}</footer>` : ''}`;
   app.querySelectorAll('button.obj').forEach(b => b.addEventListener('click', () => openLb(w, caps, +b.dataset.i)));
@@ -220,23 +240,23 @@ function rows(text) {
   }
   return out;
 }
-function info(target) {
-  current = { view: 'info' };
-  rt.innerHTML = '<a href="#info">info</a>';
-  setTitle('Info');
-  const secs = [...(site.about || []), ...(site.references || [])];
+function info(key) {
+  current = { view: 'info', key };
+  setNav(key);
+  setTitle(key === 'info' ? 'Info' : 'References');
+  const secs = (key === 'info' ? site.about : site.references) || [];
+  const first = key === 'info';
   const body = s => rows(s.text).map(r => r.y
     ? `<div class="yr"><span>${esc(r.y)}</span><div>${r.d.map(inline).join('\n')}</div></div>`
     : `<p class="ln">${inline(r.p)}</p>`).join('');
   app.innerHTML = `<div class="inf"><h1 class="sr">Info</h1>
     <div class="first">
-      <div class="who">${site.portrait ? `<img src="${src(site.portrait)}" alt="${esc(site.name || '')}">` : ''}${site.email ? `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>` : ''}</div>
-      <div class="idx">${secs.map((s, i) => `<a href="#info" data-go="s${i}">${esc(s.title || '')}</a>`).join(', ')}</div>
+      <div class="who">${first && site.portrait ? `<img src="${src(site.portrait)}" alt="${esc(site.name || '')}">` : ''}${first && site.email ? `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>` : ''}</div>
+      <div class="idx">${secs.map((s, i) => `<a href="#${key}" data-go="s${i}">${esc(s.title || '')}</a>`).join(', ')}</div>
     </div>
     ${secs.map((s, i) => `<section id="s${i}"><h2>${esc(s.title || '')}</h2><div>${body(s)}</div></section>`).join('')}
   </div>`;
   app.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); $('#' + a.dataset.go)?.scrollIntoView({ behavior: 'smooth' }); }));
-  if (target === 'references' && site.about?.length) requestAnimationFrame(() => $('#s' + site.about.length)?.scrollIntoView());
 }
 
 // povećanje
@@ -267,9 +287,7 @@ function closeLb() {
   lbState = null;
   lbx.hidden = true;
   document.body.style.overflow = '';
-  const hasText = !!String(w.text || '').trim() || !!String(w.info || w.year || '').trim();
-  rt.innerHTML = hasText ? `<a href="#${esc(w.slug)}" id="totext">${esc(w.title)}</a>` : `<span>${esc(w.title)}</span>`;
-  $('#totext')?.addEventListener('click', e => { e.preventDefault(); $('#text')?.scrollIntoView({ behavior: 'smooth' }); });
+  setNav(current?.nav ?? SEC_NAV[w.section] ?? '');
   lastFocus?.focus();
 }
 const step = d => { if (!lbState) return; const n = lbState.w.photos.length; lbState.i = (lbState.i + d + n) % n; showLb(); };
@@ -289,9 +307,12 @@ function route() {
   closeLb();
   window.scrollTo(0, 0);
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h === 'info' || h === 'about' || h === 'references') return info(h);
+  if (h === 'info' || h === 'about') return info('info');
+  if (h === 'references') return info('references');
+  if (h === 'other-works') return listing('other');
+  if (h === 'books') return listing('book');
   const w = works.find(x => x.slug === h);
-  return w ? series(w) : home();
+  return w ? series(w) : listing('work');
 }
 
 // Kod promjene širine (mobitel ↔ računalo) raspored se složi iznova.
@@ -300,7 +321,7 @@ addEventListener('resize', () => {
   if (small() === wasSmall) return;
   wasSmall = small();
   const y = scrollY;
-  if (current?.view === 'home') home();
+  if (current?.view === 'list') listing(current.section);
   else if (current?.view === 'series') series(current.w);
   scrollTo(0, y);
 });
